@@ -59,6 +59,7 @@ class Settings(BaseSettings):
     anthropic_api_key: str = ""
     openai_api_key: str = ""
     deepseek_api_key: str = ""
+    tavily_api_key: str = ""
 
     # ── budget guard ────────────────────────────────────────────────────
     max_budget_usd: Optional[float] = None

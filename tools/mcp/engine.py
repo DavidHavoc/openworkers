@@ -5,7 +5,9 @@ from abc import ABC, abstractmethod
 from typing import Any
 
 from duckduckgo_search import DDGS
+from tavily import TavilyClient
 
+from core.config import get_settings
 from tools.cache import SearchCache, get_default_cache
 
 
@@ -93,6 +95,28 @@ class WebSearchTool(MCPTool):
         if not query:
             return {"results": []}
 
+        tavily_api_key = get_settings().tavily_api_key
+        if tavily_api_key:
+            try:
+                return await self._tavily_search(query, tavily_api_key)
+            except Exception as e:
+                logging.warning(f"Tavily search failed, falling back to DDGS: {e}")
+
+        return await self._ddgs_search(query)
+
+    async def _tavily_search(self, query: str, api_key: str) -> dict[str, Any]:
+        def _search():
+            client = TavilyClient(api_key=api_key)
+            return client.search(query=query, max_results=5)
+
+        response = await asyncio.to_thread(_search)
+        formatted_results = [
+            f"{r.get('title', '')} - {r.get('content', '')} ({r.get('url', '')})"
+            for r in response.get("results", [])
+        ]
+        return {"results": formatted_results}
+
+    async def _ddgs_search(self, query: str) -> dict[str, Any]:
         def _search():
             with DDGS() as ddgs:
                 return list(ddgs.text(query, max_results=5))
