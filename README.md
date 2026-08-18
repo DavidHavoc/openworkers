@@ -1,3 +1,5 @@
+[![MseeP.ai Security Assessment Badge](https://mseep.net/pr/davidhavoc-openworkers-badge.png)](https://mseep.ai/app/davidhavoc-openworkers)
+
 # OpenWorkers
 
 [![CI](https://github.com/DavidHavoc/openworkers/actions/workflows/ci.yml/badge.svg)](https://github.com/DavidHavoc/openworkers/actions/workflows/ci.yml)
